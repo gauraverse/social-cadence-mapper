@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Social Cadence Mapper</title>
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="popup">
+  <main>
+    <h1>Social Cadence Mapper</h1>
+    <p class="where" id="where">Checking this tab…</p>
+    <label class="row">Window
+      <select id="days">
+        <option value="30">Last 30 days</option>
+        <option value="60">Last 60 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="180">Last 180 days</option>
+        <option value="365">Last 365 days</option>
+      </select>
+    </label>
+    <button id="scan" class="primary wide" disabled>Scan this page</button>
+    <p id="status" class="status" role="status"></p>
+    <div id="queue" class="queue" hidden>
+      <div id="queueText"></div>
+      <button id="focusScan" class="ghost mini">Show scan window</button>
+    </div>
+    <button id="dash" class="ghost wide">Open dashboard</button>
+    <p class="hint">Scanning scrolls the page for you. Keep the tab in front until it finishes.</p>
+  </main>
+
+  <footer class="app-footer">
+    <div class="credit">
+      Made with <span class="heart" aria-label="love">♥</span> by
+      <a href="https://tools.gauraverse.com/" target="_blank" rel="noopener" id="credit-link" title="tools.gauraverse.com">Gaurav</a>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-stats">
+      <div class="stat-block" title="Posts mapped on this computer">
+        <span class="bolt">⚡</span>
+        <span class="count" id="total-posts">0</span>
+        <span class="meta">Total posts</span>
+      </div>
+      <div class="version-block">
+        <span id="version-tag">V—</span>
+        <span class="bullet">•</span>
+        <span>Local &amp; private</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="lib/signature.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

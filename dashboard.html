@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Social Cadence Mapper</title>
+<link rel="icon" href="icons/icon48.png">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body class="dash">
+  <header class="top">
+    <div>
+      <h1>Social Cadence Mapper</h1>
+      <p class="muted">How often each account posts, in what format, and how it lands.</p>
+    </div>
+    <nav class="jump" id="jump" aria-label="Sections" hidden>
+      <a href="#sec-summary">Summary</a>
+      <a href="#sec-chart">Chart</a>
+      <a href="#sec-overview">Overview</a>
+      <a href="#sec-accounts">Accounts</a>
+      <a href="#sec-export">Export</a>
+    </nav>
+  </header>
+
+  <section class="panel" id="sec-setup" aria-labelledby="acc-h">
+    <div class="panel-head">
+      <h2 id="acc-h">Accounts</h2>
+      <span class="muted small" id="acc-count"></span>
+    </div>
+    <div class="addrow">
+      <input id="link" type="text" autocomplete="off" spellcheck="false" aria-label="Account link"
+             placeholder="Paste a Facebook Page, Instagram profile, YouTube channel or LinkedIn company link">
+      <button id="add" class="primary">Add account</button>
+    </div>
+    <p id="addMsg" class="status" role="status"></p>
+    <ul id="list" class="acclist"></ul>
+    <div id="listEmpty" class="empty-steps">
+      <p class="lead">Start by adding the accounts you want to map.</p>
+      <ol>
+        <li>Paste each account's link above. Several links can be pasted at once.</li>
+        <li>Choose the window, then <b>Scan all accounts</b>. A window opens and reads each account.</li>
+        <li>Review the chart and tables here, then export to Excel, CSV or a report.</li>
+      </ol>
+    </div>
+
+    <div class="settings">
+      <label class="grow">Report name
+        <input id="name" type="text" placeholder="For example, the organisation's name">
+      </label>
+      <label>Window
+        <select id="days">
+          <option value="30">Last 30 days</option>
+          <option value="60">Last 60 days</option>
+          <option value="90">Last 90 days</option>
+          <option value="180">Last 180 days</option>
+          <option value="365">Last 365 days</option>
+        </select>
+      </label>
+      <label>Count days in
+        <select id="tz"></select>
+      </label>
+      <label>Repeated Facebook posts
+        <select id="repeats" title="Posts on the same day with the same caption and link">
+          <option value="each">Count each one</option>
+          <option value="once">Count once</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="actions">
+      <button id="scanAll" class="primary big">Scan all accounts</button>
+      <button id="focusScan" class="ghost" hidden>Show scan window</button>
+      <button id="stop" class="ghost danger" hidden>Stop scan</button>
+      <p id="queue" class="status" role="status"></p>
+    </div>
+    <details class="howto">
+      <summary>How scanning works</summary>
+      <ul>
+        <li>Stay logged in to each site in this browser. The extension reads what your browser can see; nothing is sent anywhere.</li>
+        <li>Keep the scan window open and in front until it closes itself. If it is hidden, the scan pauses until you bring it back.</li>
+        <li>Instagram is read from the same data the site loads for the profile, so likes, comments and exact times are included. Facebook, YouTube and LinkedIn are read by scrolling the page.</li>
+        <li>A page that shows a login or consent screen is skipped after 3 minutes and marked in the list, so the rest of the scan carries on.</li>
+      </ul>
+    </details>
+  </section>
+
+  <div id="results" hidden>
+    <section id="sec-summary" aria-labelledby="sum-h">
+      <div class="sec-head">
+        <h2 id="sum-h">Summary</h2>
+        <span class="muted small" id="sum-sub"></span>
+      </div>
+      <div class="tiles" id="tiles"></div>
+    </section>
+
+    <section id="sec-chart" class="panel" aria-labelledby="ch-h">
+      <div class="panel-head">
+        <h2 id="ch-h">Posts over time</h2>
+        <div class="seg" role="group" aria-label="Chart grouping">
+          <button id="modeDay" aria-pressed="false">Per day</button>
+          <button id="modeWeek" aria-pressed="false">Per week</button>
+        </div>
+      </div>
+      <div id="chips" class="chips" role="group" aria-label="Platforms shown"></div>
+      <div id="chartWrap" class="chart-wrap">
+        <div id="chart" class="scroll-x"></div>
+        <div id="tip" class="tip" role="tooltip" hidden></div>
+      </div>
+      <details class="table-view">
+        <summary>Show the numbers as a table</summary>
+        <div id="chartTable" class="scroll-x"></div>
+      </details>
+    </section>
+
+    <section id="sec-overview" aria-labelledby="ov-h">
+      <div class="sec-head"><h2 id="ov-h">Overview</h2></div>
+      <div id="overview" class="scroll-x card"></div>
+      <p class="muted small">Engagement per post is reactions (or likes) plus comments plus shares. Engagement rate divides it by followers. Both are blank where a platform does not show the numbers.</p>
+    </section>
+
+    <section id="sec-accounts" aria-labelledby="ac-h">
+      <div class="sec-head">
+        <h2 id="ac-h">Accounts in detail</h2>
+        <div class="seg"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+      </div>
+      <div id="accounts"></div>
+    </section>
+
+    <section id="sec-export" class="panel" aria-labelledby="ex-h">
+      <div class="panel-head"><h2 id="ex-h">Export</h2><span class="muted small" id="ex-sub"></span></div>
+      <div class="exports">
+        <button class="export primary-export" id="xlsxAll"><b>Excel workbook</b><span>Summary, posts per day, every post and notes, one sheet each. Opens in Excel, Google Sheets and Numbers.</span></button>
+        <button class="export" id="htmlReport"><b>Report (HTML)</b><span>Chart, account table and per-day table on one page. Print it to PDF from the browser.</span></button>
+        <button class="export" id="pngChart"><b>Chart (PNG)</b><span>The chart as shown, for slides and messages.</span></button>
+        <button class="export" id="csvDaily"><b>Posts per day (CSV)</b><span>One row per day, one column per platform.</span></button>
+        <button class="export" id="csvSummary"><b>Account summary (CSV)</b><span>One row per account with every figure above.</span></button>
+        <button class="export" id="csvPosts"><b>Every post (CSV)</b><span>Each post read, with whether it is counted and why not.</span></button>
+      </div>
+      <p id="exMsg" class="status" role="status"></p>
+    </section>
+
+    <div class="danger-zone">
+      <button id="clear" class="ghost danger">Clear scan results</button>
+      <span class="muted small">Your account list and settings are kept.</span>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <div class="credit">
+      Made with <span class="heart" aria-label="love">♥</span> by
+      <a href="https://tools.gauraverse.com/" target="_blank" rel="noopener" id="credit-link" title="tools.gauraverse.com">Gaurav</a>
+    </div>
+    <div class="footer-divider"></div>
+    <div class="footer-stats">
+      <div class="stat-block" title="Posts mapped on this computer">
+        <span class="bolt">⚡</span>
+        <span class="count" id="total-posts">0</span>
+        <span class="meta">Total posts</span>
+      </div>
+      <div class="version-block">
+        <span id="version-tag">V—</span>
+        <span class="bullet">•</span>
+        <span>Local &amp; private</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="lib/urls.js"></script>
+  <script src="lib/metrics.js"></script>
+  <script src="lib/xlsx.js"></script>
+  <script src="lib/signature.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

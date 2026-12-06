@@ -1,0 +1,58 @@
+{
+  "manifest_version": 3,
+  "name": "Social Cadence Mapper",
+  "version": "1.3.1",
+  "description": "Maps how often Facebook, Instagram, YouTube and LinkedIn accounts post: posts per day, formats and engagement over a chosen window. Local and private.",
+  "author": "Gaurav · tools.gauraverse.com",
+  "homepage_url": "https://tools.gauraverse.com/",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "alarms",
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://www.facebook.com/*",
+    "https://www.instagram.com/*",
+    "https://www.youtube.com/*",
+    "https://www.linkedin.com/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Social Cadence Mapper",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "48": "icons/icon48.png",
+      "128": "icons/icon128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon16.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.facebook.com/*",
+        "https://www.instagram.com/*",
+        "https://www.youtube.com/*",
+        "https://www.linkedin.com/*"
+      ],
+      "js": [
+        "lib/urls.js",
+        "content/common.js",
+        "content/youtube.js",
+        "content/instagram.js",
+        "content/linkedin.js",
+        "content/facebook.js",
+        "content/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
